@@ -243,6 +243,16 @@ footer .mono{color:var(--cream-70)}
 
 /* floor plan a little smaller on wide screens */
 @media (min-width:701px){#plan-body .plan-chips,#plan-body .plan-wrap{max-width:900px;margin-left:auto;margin-right:auto}}
+
+/* special selection: its own background */
+#special{background:linear-gradient(165deg,#14215e 0%,#3b1840 55%,#7a1414 100%)}
+
+/* special selection: own background + big date */
+#special{background:linear-gradient(170deg,#0d1a52 0%,#2a1548 50%,#6e1212 100%);border-bottom:0}
+#special h2{font-size:clamp(64px,13vw,150px);line-height:.9;color:#f3e3c3}
+#special h2 span{font-size:clamp(24px,3.6vw,46px);letter-spacing:.08em;color:#d9b98a;margin-top:.35em}
+#special .shelf{border-top-color:rgba(239,227,207,.25)}
+#special .price{color:#f3d9a4}
 </style>
 
 <button class="totop" type="button" id="totop" aria-label="Back to top"><i></i></button>
@@ -304,8 +314,8 @@ const specialToday = (() => { const q = new URLSearchParams(location.search).get
   const s = SPECIALS.find(s => s.dates.includes(day)); return s && {...s, day}; })();
 const specialDates = s => s.day.split("-").reverse().join(".");
 const specialGroup = s => s.title.replace(/^Bottle Selection of /i, "");
-if (specialToday) SECTIONS.unshift({id: "special", a: "Special", b: "Selection", kind: "gallery",
-  lead: `<b>${specialDates(specialToday)}</b> · ${esc(specialToday.title)}${specialToday.note ? " · " + esc(specialToday.note) : ""}`,
+if (specialToday) SECTIONS.unshift({id: "special", a: specialDates(specialToday), b: "Special Selection", kind: "gallery",
+  lead: `${esc(specialToday.title)}${specialToday.note ? " · " + esc(specialToday.note) : ""}`,
   groups: [[specialGroup(specialToday), specialToday.items.map(([n, p, f, size]) => [n, p.toLocaleString("en-US"), f, size])]]});
 document.querySelector("footer").insertAdjacentHTML("beforebegin", SECTIONS.map(s => { ri = 0;
   const body = s.kind==="gallery" ? `<div class="gallery">${s.groups.map(shelf).join("")}</div>`
