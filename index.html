@@ -297,6 +297,16 @@ const shelf = ([h,items,span]) => `<div class="grp" style="--n:${items.length};-
 const rule = ([f,t,sub]) => `<div class="rule" style="--i:${ri++}"><img src="${img("rule-"+f+".webp")}" alt=""><div><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}</div></div>`;
 const cocktail = ([n,note,f]) => `<figure style="--i:${ri++}"><img src="${img("cocktail-"+f+".png")}" alt="${esc(n)}" loading="lazy"><div><h4>${esc(n)}</h4><div class="note">${esc(note)}</div><div class="price">450</div></div></figure>`;
 
+// ---- special bottle selections: each shows on its date(s) only, from 06:00 that day until 06:00 the next morning (Bangkok time) ----
+const SPECIALS = [{"dates": ["2026-12-10"], "title": "Bottle Selection of Gin, Whisky & Cognac", "items": [["Monkey 47", 5200, "sp-monkey-47", ""], ["Chivas Regal 12 Yr", 5900, "sp-chivas-regal-12-yr", ""], ["Chivas Regal Crystal Gold", 5700, "sp-chivas-regal-crystal-gold", ""], ["Chivas Regal 18 Yr", 7900, "sp-chivas-regal-18-yr", ""], ["Martell VSOP", 7300, "sp-martell-vsop", ""], ["Martell XO", 19900, "sp-martell-xo", ""]]}, {"dates": ["2026-12-25", "2026-12-31"], "title": "Bottle Selection of Gin, Whisky & Cognac", "items": [["Monkey 47", 5200, "sp-monkey-47", ""], ["Chivas Regal 12 Yr", 5900, "sp-chivas-regal-12-yr", ""], ["Chivas Regal Crystal Gold", 5700, "sp-chivas-regal-crystal-gold", ""], ["Chivas Regal 18 Yr", 7900, "sp-chivas-regal-18-yr", ""], ["Martell VSOP", 7300, "sp-martell-vsop", ""], ["Martell XO", 19900, "sp-martell-xo", ""]]}];
+const specialToday = (() => { const q = new URLSearchParams(location.search).get("special");
+  const day = q || new Date(Date.now() + (7 - 6) * 3600e3).toISOString().slice(0, 10);
+  const s = SPECIALS.find(s => s.dates.includes(day)); return s && {...s, day}; })();
+const specialDates = s => s.day.split("-").reverse().join(".");
+const specialGroup = s => s.title.replace(/^Bottle Selection of /i, "");
+if (specialToday) SECTIONS.unshift({id: "special", a: "Special", b: "Selection", kind: "gallery",
+  lead: `<b>${specialDates(specialToday)}</b> · ${esc(specialToday.title)}`,
+  groups: [[specialGroup(specialToday), specialToday.items.map(([n, p, f, size]) => [n, p.toLocaleString("en-US"), f, size])]]});
 document.querySelector("footer").insertAdjacentHTML("beforebegin", SECTIONS.map(s => { ri = 0;
   const body = s.kind==="gallery" ? `<div class="gallery">${s.groups.map(shelf).join("")}</div>`
     : s.kind==="cocktails" ? `<div class="sig">${s.items.map(cocktail).join("")}</div>`
