@@ -317,7 +317,7 @@ const specialDates = s => s.day.split("-").reverse().join(".");
 const specialGroup = s => s.title.replace(/^Bottle Selection of /i, "");
 const specialNote = s => `Available on ${specialDates(s)} only: our featured ${specialGroup(s).toLowerCase()} bottles at the special prices below. Prices are subject to 10% service charge and 7% VAT.`;
 if (specialToday) SECTIONS.unshift({id: "special", a: specialDates(specialToday), b: specialToday.heading || "Special Selection", kind: "gallery",
-  lead: specialToday.heading ? `<small class="snote">${esc(specialNote(specialToday))}</small>` : `${esc(specialToday.title)}${specialToday.note ? " · " + esc(specialToday.note) : ""}`,
+  lead: specialToday.heading ? "" : `${esc(specialToday.title)}${specialToday.note ? " · " + esc(specialToday.note) : ""}`,
   groups: [[specialGroup(specialToday), specialToday.items.map(([n, p, f, size]) => [n, p.toLocaleString("en-US"), f, size])]]});
 document.querySelector("footer").insertAdjacentHTML("beforebegin", SECTIONS.map(s => { ri = 0;
   const body = s.kind==="gallery" ? `<div class="gallery">${s.groups.map(shelf).join("")}</div>`
