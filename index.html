@@ -290,7 +290,7 @@ footer .mono{color:var(--cream-70)}
 #events .xe-vh{margin:0 0 18px;padding-top:14px;border-top:1px solid rgba(239,227,207,.25);font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,44px);text-transform:uppercase;color:var(--xe-fg)}#events .xe-vh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}#events .xe-ig{font-family:inherit;font-size:13px;letter-spacing:.08em;text-transform:none;color:var(--xe-ac,currentColor);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px;font-weight:400}#events .xe-ig:hover{opacity:.75}
 #events .xe-lf{font-style:normal}@media (max-width:600px){#events .xe-lf{display:none}#events .xe-label{white-space:nowrap}#events .xe-grid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}#events .xe-grid::-webkit-scrollbar{display:none}#events .xe-card{flex:0 0 38%;scroll-snap-align:start;gap:6px}#events .xe-card h3{font-size:16px}#events .xe-label{font-size:9.5px;letter-spacing:.1em}#events .xe-card p{display:none}#events .xe-h{font-size:40px}#events .xe-vh{font-size:22px;margin-bottom:12px}#events .xe-venue{margin-top:28px}}
 @media print{#events,.xe-pop,.xe-btn,.xe-cta{display:none!important}}
-</style>
+#special .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}#special .shelf figcaption small.cat{margin:0 0 6px}.nav,.index,header.bar{transition:transform .35s ease,opacity .35s ease}.sp-hide-nav .nav,.sp-hide-nav .index,.sp-hide-nav header.bar{transform:translateY(-140%);opacity:0;pointer-events:none}</style>
 
 <button class="totop" type="button" id="totop" aria-label="Back to top"><i></i></button>
 <header class="bar">
@@ -340,7 +340,7 @@ const row = (one) => ([n,g,b,note,logo]) => one
   ? `<div class="row one" style="--i:${ri++}"><div class="n">${logo?`<img class="logo" src="${img(logo+".png")}" alt="${esc(n)}">`:esc(n)}${note?`<small>${esc(note)}</small>`:""}</div><div class="p">${g||""}</div></div>`
   : `<div class="row" style="--i:${ri++}"><div class="n">${esc(n)}${note?`<small>${esc(note)}</small>`:""}</div><div class="p">${g||""}</div><div class="p">${b||""}</div></div>`;
 const listGroup = one => ([h,items]) => `<div class="grp">${h?`<h3>${esc(h)}</h3>`:`<h3>&nbsp;</h3>`}${one?"":`<div class="mono heads"><span></span><span>Glass</span><span>Bottle</span></div>`}${items.map(row(one)).join("")}</div>`;
-const shelf = ([h,items,span]) => `<div class="grp" style="--n:${items.length};--span:${span||10}"><h3>${esc(h)}</h3><div class="shelf">${items.map(([n,p,f,size])=>`<figure class="${size?"big":""}" style="--i:${ri++}"><img src="${img(f+".webp")}" alt="${esc(n)}" loading="lazy"><figcaption>${esc(n)}${size?`<small>${size}</small>`:""}</figcaption><div class="price">${p}</div></figure>`).join("")}</div></div>`;
+const shelf = ([h,items,span]) => `<div class="grp" style="--n:${items.length};--span:${span||10}"><h3>${esc(h)}</h3><div class="shelf">${items.map(([n,p,f,size,cat])=>`<figure class="${size?"big":""}" style="--i:${ri++}"><img src="${img(f+".webp")}" alt="${esc(n)}" loading="lazy"><figcaption>${cat?`<small class="cat">${esc(cat)}</small>`:""}${esc(n)}${size?`<small>${size}</small>`:""}</figcaption><div class="price">${p}</div></figure>`).join("")}</div></div>`;
 const rule = ([f,t,sub]) => `<div class="rule" style="--i:${ri++}"><img src="${img("rule-"+f+".webp")}" alt=""><div><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}</div></div>`;
 const cocktail = ([n,note,f]) => `<figure style="--i:${ri++}"><img src="${img("cocktail-"+f+".png")}" alt="${esc(n)}" loading="lazy"><div><h4>${esc(n)}</h4><div class="note">${esc(note)}</div><div class="price">450</div></div></figure>`;
 
@@ -355,11 +355,12 @@ const specialCat = n => /^(Johnnie Walker|Chivas)/.test(n) ? "Whisky" : /^(Tanqu
 const specialCatName = {Whisky: "Blended Scotch Whisky", Gin: "Dry Gin", Vodka: "Vodka", Tequila: "Tequila", Cognac: "Cognac", Other: ""};
 const specialGroups = (s, map = x => x) => { if (!/^Bottle Selection of/i.test(s.title)) return [[specialGroup(s), s.items.map(map)]];
   const order = specialGroup(s).split(/,\s*|\s*&\s*/).map(c => c.trim());
-  return order.map(c => [specialCatName[c] || c, s.items.filter(it => specialCat(it[0]) === c).map(map)]).filter(g => g[1].length); };
+  const items = order.flatMap(c => s.items.filter(it => specialCat(it[0]) === c).map(it => map([it[0], it[1], it[2], "", (specialCatName[c] || c) + (it[3] ? " · " + it[3].replace(" ", "") : "")])));
+  return [[specialGroup(s), items]]; };
 const specialNote = s => `Tonight we're featuring bottles from these selected categories. If they're not quite your choice, choose your poison from the other categories on our menu.`;
 if (specialToday) SECTIONS.unshift({id: "special", a: specialDates(specialToday), b: specialToday.heading || "Special Selection", kind: "gallery",
   lead: specialToday.heading ? `<small class="snote">${esc(specialNote(specialToday))}</small>` : `${esc(specialToday.title)}${specialToday.note ? " · " + esc(specialToday.note) : ""}`,
-  groups: specialGroups(specialToday, ([n, p, f, size]) => [n, p.toLocaleString("en-US"), f, size])});
+  groups: specialGroups(specialToday, ([n, p, f, size, cat]) => [n, p.toLocaleString("en-US"), f, size, cat])});
 document.querySelector("footer").insertAdjacentHTML("beforebegin", SECTIONS.map(s => { ri = 0;
   const body = s.kind==="gallery" ? `<div class="gallery">${s.groups.map(shelf).join("")}</div>`
     : s.kind==="cocktails" ? `<div class="sig">${s.items.map(cocktail).join("")}</div>`
@@ -527,5 +528,14 @@ pop.querySelectorAll(".xe-it, .xe-more").forEach(b => b.addEventListener("click"
 document.addEventListener("keydown", key);
 setTimeout(() => { pop.classList.add("on"); pop.querySelector(".xe-more").focus({ preventScroll: true }); }, 1000);
 })();
+</script>
+<script>
+// keep the sticky menu bar out of the way while the special-selection header is on screen
+(() => { const sp = document.getElementById("special"); if (!sp) return;
+  const tick = () => { if (getComputedStyle(sp).display === "none") return;
+    const a = (document.getElementById("special-date") || sp.querySelector(".head") || sp).getBoundingClientRect();
+    const b = (document.getElementById("special-lead") || sp.querySelector(".head") || sp).getBoundingClientRect();
+    document.documentElement.classList.toggle("sp-hide-nav", a.top < 130 && b.bottom > 0); };
+  addEventListener("scroll", tick, {passive: true}); addEventListener("resize", tick); setTimeout(tick, 300); })();
 </script>
 </html>
