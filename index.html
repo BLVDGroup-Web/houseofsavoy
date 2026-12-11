@@ -351,10 +351,15 @@ const specialToday = (() => { const q = new URLSearchParams(location.search).get
   const s = SPECIALS.find(s => s.dates.includes(day)); return s && {...s, day}; })();
 const specialDates = s => s.day.split("-").reverse().join(".");
 const specialGroup = s => s.title.replace(/^Bottle Selection of /i, "");
+const specialCat = n => /^(Johnnie Walker|Chivas)/.test(n) ? "Whisky" : /^(Tanqueray|Bombay|Monkey 47)/.test(n) ? "Gin" : /^Grey Goose/.test(n) ? "Vodka" : /^(Don Julio|Patr)/.test(n) ? "Tequila" : /^Martell/.test(n) ? "Cognac" : "Other";
+const specialCatName = {Whisky: "Blended Scotch Whisky", Gin: "Dry Gin", Vodka: "Vodka", Tequila: "Tequila", Cognac: "Cognac", Other: ""};
+const specialGroups = (s, map = x => x) => { if (!/^Bottle Selection of/i.test(s.title)) return [[specialGroup(s), s.items.map(map)]];
+  const order = specialGroup(s).split(/,\s*|\s*&\s*/).map(c => c.trim());
+  return order.map(c => [specialCatName[c] || c, s.items.filter(it => specialCat(it[0]) === c).map(map)]).filter(g => g[1].length); };
 const specialNote = s => `Tonight we're featuring bottles from these selected categories. If they're not quite your choice, choose your poison from the other categories on our menu.`;
 if (specialToday) SECTIONS.unshift({id: "special", a: specialDates(specialToday), b: specialToday.heading || "Special Selection", kind: "gallery",
   lead: specialToday.heading ? `<small class="snote">${esc(specialNote(specialToday))}</small>` : `${esc(specialToday.title)}${specialToday.note ? " · " + esc(specialToday.note) : ""}`,
-  groups: [[specialGroup(specialToday), specialToday.items.map(([n, p, f, size]) => [n, p.toLocaleString("en-US"), f, size])]]});
+  groups: specialGroups(specialToday, ([n, p, f, size]) => [n, p.toLocaleString("en-US"), f, size])});
 document.querySelector("footer").insertAdjacentHTML("beforebegin", SECTIONS.map(s => { ri = 0;
   const body = s.kind==="gallery" ? `<div class="gallery">${s.groups.map(shelf).join("")}</div>`
     : s.kind==="cocktails" ? `<div class="sig">${s.items.map(cocktail).join("")}</div>`
